@@ -8,7 +8,17 @@ export const metadata = {
   keywords: 'nextjs, tailwindcss, react query, developer blog, ssr blog',
 };
 
-export default function Page() {
+export default async function Page({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
+  const category = resolvedSearchParams?.category || '';
+  const search = resolvedSearchParams?.search || '';
+
   // Directly supply initial data server-side to guarantee SEO-ready HTML (SSR)
-  return <HomeClient initialPosts={MOCK_POSTS} />;
+  return (
+    <HomeClient
+      initialPosts={MOCK_POSTS}
+      initialCategory={category}
+      initialSearch={search}
+    />
+  );
 }

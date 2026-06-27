@@ -8,9 +8,9 @@ import BlogCard from '@/components/BlogCard';
 import SearchBar from '@/components/SearchBar';
 import { Flame, Inbox } from 'lucide-react';
 
-export default function HomeClient({ initialPosts }) {
-  const [activeCategory, setActiveCategory] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+export default function HomeClient({ initialPosts, initialCategory = '', initialSearch = '' }) {
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
 
   // Fetch posts via client query (React Query)
   const { data: posts = [] } = useQuery({
@@ -26,7 +26,7 @@ export default function HomeClient({ initialPosts }) {
     },
     initialData: () => {
       // Apply basic initial filtering locally if initial category matches (or just return pre-rendered server state)
-      if (!activeCategory && !searchTerm) {
+      if (activeCategory === initialCategory && searchTerm === initialSearch) {
         return initialPosts;
       }
       return undefined; // fetch fresh filtered results
