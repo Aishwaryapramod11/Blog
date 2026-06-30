@@ -1,6 +1,6 @@
 import React from 'react';
 import HomeClient from './HomeClient';
-import { MOCK_POSTS } from '@/data/posts';
+import { getPosts } from '@/lib/api';
 
 export const metadata = {
   title: 'AuraBlog | Discover Software Engineering & Design Insights',
@@ -13,10 +13,12 @@ export default async function Page({ searchParams }) {
   const category = resolvedSearchParams?.category || '';
   const search = resolvedSearchParams?.search || '';
 
+  const posts = await getPosts({ category, search });
+
   // Directly supply initial data server-side to guarantee SEO-ready HTML (SSR)
   return (
     <HomeClient
-      initialPosts={MOCK_POSTS}
+      initialPosts={posts}
       initialCategory={category}
       initialSearch={search}
     />

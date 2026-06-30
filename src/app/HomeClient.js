@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
@@ -9,8 +10,33 @@ import SearchBar from '@/components/SearchBar';
 import { Flame, Inbox } from 'lucide-react';
 
 export default function HomeClient({ initialPosts, initialCategory = '', initialSearch = '' }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [searchInputValue, setSearchInputValue] = useState(initialSearch);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
+
+  // Debounce search input
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      setSearchTerm(searchInputValue);
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchInputValue]);
+
+  // Sync category and search query with URL search params
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (activeCategory) params.set('category', activeCategory);
+    if (searchTerm) params.set('search', searchTerm);
+    
+    const queryString = params.toString();
+    const newUrl = queryString ? `${pathname}?${queryString}` : pathname;
+    router.replace(newUrl, { scroll: false });
+  }, [activeCategory, searchTerm, pathname, router]);
 
   // Fetch posts via client query (React Query)
   const { data: posts = [] } = useQuery({
@@ -25,11 +51,10 @@ export default function HomeClient({ initialPosts, initialCategory = '', initial
       return res.json();
     },
     initialData: () => {
-      // Apply basic initial filtering locally if initial category matches (or just return pre-rendered server state)
       if (activeCategory === initialCategory && searchTerm === initialSearch) {
         return initialPosts;
       }
-      return undefined; // fetch fresh filtered results
+      return undefined;
     },
   });
 
@@ -64,7 +89,7 @@ export default function HomeClient({ initialPosts, initialCategory = '', initial
 
             {/* Search inputs */}
             <div className="mt-8 w-full flex justify-center px-2">
-              <SearchBar value={searchTerm} onChange={setSearchTerm} />
+              <SearchBar value={searchInputValue} onChange={setSearchInputValue} />
             </div>
           </div>
         </section>
@@ -87,7 +112,7 @@ export default function HomeClient({ initialPosts, initialCategory = '', initial
               </div>
               <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">No articles found</h3>
               <p className="mt-2 text-xs text-slate-500 max-w-xs dark:text-slate-400">
-                We couldn't find any match for your search. Try adjusting your query or filters.
+                We couldn&apos;t find any match for your search. Try adjusting your query or filters.
               </p>
             </div>
           ) : (

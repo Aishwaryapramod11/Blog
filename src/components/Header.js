@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Sparkles, X, Send, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, X, Send, CheckCircle2, Sun, Moon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 const CATEGORIES = ['All', 'Tech', 'Design', 'Productivity', 'Career'];
@@ -12,6 +12,28 @@ export default function Header({ activeCategory, onSelectCategory }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains('dark');
+    const delay = setTimeout(() => {
+      setTheme(isDark ? 'dark' : 'light');
+    }, 0);
+    return () => clearTimeout(delay);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    localStorage.setItem('theme', nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  };
 
   const handleCategoryClick = (category) => {
     const categoryValue = category === 'All' ? '' : category;
@@ -68,6 +90,13 @@ export default function Header({ activeCategory, onSelectCategory }) {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={toggleTheme}
+            className="rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          >
+            {theme === 'light' ? <Moon size={20} className="transition-transform duration-300 hover:rotate-12" /> : <Sun size={20} className="transition-transform duration-300 hover:rotate-45" />}
+          </button>
           <a
             href="https://github.com/Aishwaryapramod11/Blog"
             target="_blank"

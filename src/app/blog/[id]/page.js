@@ -4,13 +4,16 @@ import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
-import { MOCK_POSTS } from '@/data/posts';
-import { Calendar, Clock, ArrowLeft, Heart, Share2, Sparkles } from 'lucide-react';
+import ReadingProgressBar from '@/components/ReadingProgressBar';
+import LikeShareButtons from '@/components/LikeShareButtons';
+import CommentsSection from '@/components/CommentsSection';
+import { getPostById, getPosts } from '@/lib/api';
+import { Calendar, Clock, ArrowLeft, Sparkles } from 'lucide-react';
 
 // Generate dynamic metadata for search engine optimization (SEO)
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const post = MOCK_POSTS.find(p => p.id === id);
+  const post = await getPostById(id);
 
   if (!post) {
     return {
@@ -33,24 +36,28 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { id } = await params;
-  const post = MOCK_POSTS.find(p => p.id === id);
+  const post = await getPostById(id);
 
   if (!post) {
     notFound();
   }
 
-  // Fetch related posts (same category, excluding current post)
-  const relatedPosts = MOCK_POSTS
+  // Fetch all posts to generate suggestions
+  const allPosts = await getPosts();
+  const relatedPosts = allPosts
     .filter(p => p.category === post.category && p.id !== post.id)
     .slice(0, 3);
 
   // If no related posts in same category, show any other posts
   const suggestions = relatedPosts.length > 0 
     ? relatedPosts 
-    : MOCK_POSTS.filter(p => p.id !== post.id).slice(0, 3);
+    : allPosts.filter(p => p.id !== post.id).slice(0, 3);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/50 dark:bg-slate-950">
+      {/* Reading Progress Indicator */}
+      <ReadingProgressBar />
+
       {/* Navigation */}
       <Header />
 
@@ -124,21 +131,15 @@ export default async function Page({ params }) {
           />
 
           {/* Share / Like utilities */}
-          <div className="flex items-center justify-between border-t border-gray-100 pt-6 mb-16 dark:border-slate-800/80">
-            <div className="flex items-center gap-4">
-              <button className="flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-rose-500 transition-colors dark:text-slate-400">
-                <Heart size={18} />
-                <span>Like</span>
-              </button>
-              <button className="flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-indigo-500 transition-colors dark:text-slate-400">
-                <Share2 size={18} />
-                <span>Share</span>
-              </button>
-            </div>
+          <div className="flex items-center justify-between border-t border-gray-100 pt-6 mb-12 dark:border-slate-800/80">
+            <LikeShareButtons key={post.id} postId={post.id} />
           </div>
 
+          {/* Interactive Comments Section */}
+          <CommentsSection key={post.id} postId={post.id} />
+
           {/* Recommended Posts Section */}
-          <section className="border-t border-gray-100 pt-12 dark:border-slate-800/80">
+          <section className="border-t border-gray-100 pt-12 dark:border-slate-800/80 mt-16">
             <div className="flex items-center gap-2 mb-8">
               <Sparkles size={18} className="text-violet-600 dark:text-violet-400" />
               <h2 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">
