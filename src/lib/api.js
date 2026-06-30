@@ -32,9 +32,6 @@ export async function getPosts({ category = '', search = '' } = {}) {
   if (search) {
     const query = search.toLowerCase();
     filtered = filtered.filter(p => 
-      p.title.toLowerCase().includes(query) || 
-      p.excerpt.toLowerCase().includes(query) ||
-      p.content.toLowerCase().includes(query) ||
       p.category.toLowerCase().includes(query)
     );
   }
